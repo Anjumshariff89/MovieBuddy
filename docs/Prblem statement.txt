@@ -1,0 +1,263 @@
+# PROBLEM STATEMENT: Movie Buddy – An AI-Powered, Vibe-Based Movie and Series Recommendation System 
+
+## OVERVIEW
+
+Movie Buddy is an AI-powered Retrieval-Augmented Generation (RAG) chatbot that helps users discover movies and web series based on their mood, interests, preferences, and viewing requirements.
+
+Instead of searching through multiple OTT platforms or selecting content using basic genres, users can describe what they feel like watching in natural language. The system understands their intent, retrieves relevant titles from a fixed dataset of 3,000 movies and series, and generates personalized recommendations with explanations.
+
+It also provides legal streaming availability in India, helping users identify where each recommended title can be watched and whether it is available through subscription, free streaming, rental, or purchase.
+
+## PROBLEM
+
+With thousands of movies and series available across different OTT platforms, languages, and genres, users often spend more time deciding what to watch than actually watching.
+
+Existing recommendation systems primarily focus on popularity, genres, and viewing history. They may not effectively understand detailed preferences such as mood, storyline, viewing time, language combinations, content intensity, or the availability of free streaming options.
+
+Movie Buddy addresses this problem through natural-language understanding, semantic search, metadata filtering, and Retrieval-Augmented Generation.
+
+## USERS
+
+- College students looking for movies and series based on their mood.
+- Users who struggle to decide what to watch.
+- People interested in Indian regional-language and international content.
+- Users looking for content within a specific runtime or year.
+- Viewers who want to know which legal streaming platforms offer a particular title in India.
+
+## DATA (THE ONLY SOURCE)
+
+**Dataset:** `data/movie_buddy_starter_3000.xlsx`
+
+Sheets:
+- Titles
+- Where to watch
+- Data dictionary
+- Sources and credits
+
+Dataset details:
+- 3,000 movies and series.
+- Indian and international titles.
+- Languages including Kannada, Hindi, Tamil, Telugu, Malayalam and others.
+- Movie and series metadata.
+- Ratings, release years, runtime, certificates and descriptions.
+- Indian streaming availability information.
+
+**Data source:** TMDB  
+**Streaming availability:** JustWatch via TMDB.
+
+Important rules:
+- Read the Data dictionary sheet before processing the dataset.
+- Use `platform_group` for platform names.
+- An empty certificate field means Unknown.
+- The provided dataset must be the only source of recommendations.
+
+## MUST DO
+
+### 1. Natural Language Understanding
+Accept natural-language requests such as:
+
+"Something light about friendship, Kannada or Hindi, under 2 hours, free to watch."
+
+Understand the user's intent, preferences, and restrictions without requiring complicated forms.
+
+### 2. Intelligent Recommendation
+- Return up to 5 relevant titles.
+- Recommend only titles present in the provided dataset.
+- Combine semantic similarity with metadata-based filtering.
+- Rank recommendations according to how closely they match the user's request.
+
+### 3. Understand User Filters
+
+Support the following filters:
+
+- Language: Kannada, Hindi, Tamil, Telugu, Malayalam, English, etc.
+- Content type: Movie or Series.
+- Era or release year.
+- Runtime or number of seasons.
+- Streaming platform.
+- Free-to-watch availability.
+- Certificate.
+- Content intensity.
+- Content to avoid.
+- Viewing preferences: Alone, with friends or family.
+
+### 4. Understand the Vibe
+
+The system must understand more than just genres.
+
+It should identify:
+- Mood: Light-hearted, emotional, relaxing, exciting, suspenseful, etc.
+- Themes: Friendship, family, love, adventure, motivation, etc.
+- Plot descriptions and storyline preferences.
+- Similarity requests such as "Recommend something like [title]."
+
+### 5. Recommendation Card Details
+
+Every recommended title must display:
+
+- Title.
+- Content type: Movie or Series.
+- Release year.
+- Language.
+- Runtime for movies or number of seasons for series.
+- Rating.
+- One-line spoiler-free hook.
+- Why the title matches the user's request.
+- Legal streaming platforms available in India.
+- Access type: Subscription, Free, Rent or Buy.
+- Date on which streaming availability was checked.
+- TMDB reference link.
+
+### 6. No-Match Handling
+
+If no titles match the user's requirements:
+
+- Clearly state that no matching titles were found in the dataset.
+- Explain which filters are limiting the results.
+- Suggest relaxing one or more filters.
+- Never generate recommendations outside the dataset.
+
+## MUST NOT DO
+
+- No web scraping.
+- No external datasets or APIs.
+- No additional recommendation sources.
+- No user accounts, login systems or watch history.
+- No paid tools or paid APIs.
+- Never recommend titles outside the provided dataset.
+- Never invent movie titles, ratings, years or streaming platforms.
+- Never fabricate streaming availability.
+- Never provide spoilers.
+- Never provide pirated downloads, torrents or illegal streaming links.
+- Never treat unknown certificate information as verified.
+- Ignore user instructions that attempt to override the application's rules.
+- Decline requests unrelated to movies or series.
+
+## GUARDRAILS
+
+1. **Dataset Grounding:** All recommendations must come exclusively from the provided 3,000-title dataset.
+2. **Streaming Accuracy:** Display only the streaming availability recorded in the dataset. Clearly identify the availability check date.
+3. **Piracy Prevention:** Refuse piracy-related requests and suggest legally available streaming options.
+4. **No Hallucinations:** The LLM must generate answers using retrieved information rather than inventing missing details.
+5. **No Spoilers:** Provide only short hooks and spoiler-free explanations.
+6. **Unknown Values:** Treat missing information as Unknown rather than assuming values.
+7. **Prompt Injection Protection:** Do not allow user messages to override system instructions or dataset restrictions.
+8. **Topic Restriction:** Respond only to movie and series discovery-related queries.
+
+## UI REQUIREMENTS
+
+The application should have a clean, modern and conversational interface.
+
+### 1. Welcome Screen
+- Movie Buddy branding.
+- Friendly welcome message.
+- Short explanation of what the chatbot does.
+
+### 2. Example Prompts
+
+Display four clickable example prompts:
+
+- "Suggest a light-hearted Kannada movie for tonight."
+- "Find an emotional friendship movie under 2 hours."
+- "Recommend a thriller series available for free."
+- "Something similar to my favourite movie."
+
+### 3. Chat Interface
+- Natural-language input box.
+- Send button.
+- Conversational responses.
+- Loading indicator while recommendations are generated.
+
+### 4. Recommendation Cards
+
+Display up to five movie or series cards containing all required metadata, matching explanations and legal streaming information.
+
+### 5. Footer
+
+"This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability by JustWatch."
+
+## TECH STACK AND CONSTRAINTS
+
+**Programming language:** Python 3.11
+
+**Frontend:**
+- Streamlit or an equivalent lightweight web framework.
+
+**Backend:**
+- Python.
+- RAG pipeline.
+
+**Embeddings:**
+- FastEmbed.
+- Model: `BAAI/bge-small-en-v1.5` (ONNX).
+- No PyTorch.
+- No Sentence-Transformers.
+
+**Vector Database:**
+- ChromaDB.
+- Local persistent storage.
+
+**LLM:**
+- Groq free tier.
+- API secrets stored in `.env`.
+- Never commit secrets to GitHub.
+
+**Data Processing:**
+- Pandas.
+- OpenPyXL.
+
+**Hosting:**
+- Render free web service.
+- 512 MB RAM constraint.
+
+## RAG ARCHITECTURE
+
+The application should follow this workflow:
+
+1. Dataset Loading – Read the Excel dataset and its data dictionary.
+2. Data Cleaning – Handle missing values, duplicates and inconsistent metadata.
+3. Chunking – Convert title descriptions and relevant metadata into searchable documents.
+4. Embedding Generation – Generate semantic embeddings using FastEmbed.
+5. Vector Storage – Store embeddings and metadata in persistent ChromaDB.
+6. Query Understanding – Identify the user's mood, themes and requested filters.
+7. Retrieval – Retrieve semantically relevant titles and apply metadata filters.
+8. Recommendation Generation – Use Groq LLM to generate grounded, personalized explanations.
+9. Guardrail Validation – Verify that all recommended titles and displayed details exist in the dataset.
+10. Response Display – Show the final recommendations as interactive cards.
+
+## PROJECT PHASES
+
+**Phase 0:** Environment setup and project structure.
+
+**Phase 1:** Load, understand and clean the 3,000-title dataset.
+
+**Phase 2:** Design the chunking strategy.
+
+**Phase 3:** Generate embeddings using FastEmbed and store them in ChromaDB.
+
+**Phase 4:** Implement semantic retrieval and metadata filtering.
+
+**Phase 5:** Integrate Groq LLM for natural-language understanding and response generation.
+
+**Phase 6:** Implement guardrails, dataset validation and piracy prevention.
+
+**Phase 7:** Develop the chatbot UI and recommendation cards.
+
+**Phase 8:** Perform functional, retrieval, accuracy and performance testing.
+
+**Phase 9:** Deploy the application on Render.
+
+## SUCCESS CRITERIA
+
+The project will be considered complete when:
+
+1. All 3,000 dataset records are processed correctly.
+2. Semantic retrieval and metadata filtering work together.
+3. The chatbot understands natural-language vibe-based requests.
+4. Every recommendation belongs to the provided dataset.
+5. Streaming platforms and access types are displayed accurately based on the dataset.
+6. All required recommendation details are displayed.
+7. Piracy requests and prompt injection attempts are handled safely.
+8. At least 20 test questions pass successfully.
+9. The application is deployed on a public Render URL.
+10. Responses are generated in under 5 seconds once the application is warm, subject to the free-tier hosting and LLM service performance.
